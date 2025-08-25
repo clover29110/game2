@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>暢快運動｜四年級語文闖關</title>
+
+<!-- 
+  Bootswatch：隨機挑選一組樣式（此版以「Cerulean風格」暖色調改造片段）
+  說明：
+  - 依照需求，我們將 bootswatch_css.zip 中的主題風格「直接整合到 <style>」內。
+  - 加上 RWD、暖色系、元件圓角、陰影等設計，並確保 input/textarea 不會超出容器。
+-->
+<style>
+  :root{
+    --warm-1:#ffedd5;   /* 背景奶茶 */
+    --warm-2:#fde68a;   /* 高光黃 */
+    --warm-3:#fb923c;   /* 鮮橘 */
+    --warm-4:#f97316;   /* 主色橘 */
+    --warm-5:#ea580c;   /* 深橘 */
+    --mint:#10b981;     /* 成功綠 */
+    --rose:#ef4444;     /* 錯誤紅 */
+    --sky:#38bdf8;      /* 次色藍 */
+    --indigo:#6366f1;   /* 次色靛 */
+    --ink:#1f2937;      /* 文字深 */
+  }
+
+  /* 基本字體與版面 */
+  *{ box-sizing:border-box; }
+  input, select, textarea { max-width:100%; }
+  body{
+    font-family:"Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", Arial, sans-serif;
+    background: radial-gradient(1200px 800px at 20% -10%, #fff7ed, #fff) fixed;
+    color:var(--ink);
+    margin:0;
+  }
+  .container{ max-width:1000px; margin:0 auto; padding:18px; }
+
+  /* 標題帶彩帶 */
+  .hero{
+    background: linear-gradient(135deg, var(--warm-1), #fff);
+    border: 2px dashed #ffd39a;
+    border-radius: 24px;
+    padding: 18px 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.06);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero h1{
+    font-size: clamp(24px, 4.5vw, 42px);
+    margin: .1em 0 .2em;
+    color: var(--warm-5);
+    text-align:center;
+  }
+  .sub{
+    text-align:center;
+    color:#6b7280;
+    margin:0 0 6px;
+  }
+  .confetti{
+    position:absolute; inset:-40px -10px auto auto; width:180px; opacity:.25; transform: rotate(-8deg);
+  }
+
+  /* 共用卡片 */
+  .card{
+    background:#fff;
+    border-radius: 20px;
+    padding: 16px;
+    margin: 16px 0;
+    box-shadow: 0 10px 24px rgba(0,0,0,.06);
+    border: 1px solid #fde7cb;
+  }
+  .card-header{
+    font-weight:900;
+    font-size:18px;
+    color:var(--warm-5);
+    display:flex; align-items:center; gap:8px;
+  }
+  .helper{ color:#6b7280; font-size:14px; }
+
+  /* Grid RWD */
+  .grid{ display:grid; gap:12px; }
+  .grid-2{ grid-template-columns: 1fr 1fr; }
+  .grid-3{ grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 760px){
+    .grid-2, .grid-3{ grid-template-columns: 1fr; }
+  }
+
+  /* 表單與按鈕 */
+  .input{
+    width:100%;
+    padding:10px 12px;
+    border:1.6px solid #f3d2a2;
+    border-radius:12px;
+    background:#fffaf3;
+    outline:none;
+    transition:.2s border, .2s box-shadow;
+  }
+  .input:focus{
+    border-color:#f59e0b;
+    box-shadow:0 0 0 4px rgba(245,158,11,.15);
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--warm-4);
+    color:#fff; border:none;
+    padding:10px 14px; border-radius:12px;
+    font-weight:700; cursor:pointer;
+    box-shadow: 0 6px 14px rgba(249,115,22,.25);
+    transition:.2s transform, .2s filter;
+  }
+  .btn:hover{ transform: translateY(-1px); filter:brightness(1.02); }
+  .btn:active{ transform: translateY(0); }
+  .btn-info{ background: var(--sky); }
+  .btn-secondary{ background: var(--indigo); }
+  .btn-muted{ background:#9ca3af; }
+  .btn-success{ background: var(--mint); }
+  .btn-danger{ background: var(--rose); }
+
+  /* 狀態列與徽章 */
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background: linear-gradient(90deg, #fcd34d, #fb923c);
+    color:#7c2d12; font-weight:900;
+    padding:6px 10px; border-radius:999px; font-size:13px;
+    border:1px solid #f59e0b;
+  }
+  .level{ background: linear-gradient(90deg, #dbeafe, #a5b4fc); color:#1e293b; }
+  .ribbon{
+    position:absolute; top:-10px; right:-10px;
+    background:var(--mint); color:#fff; font-weight:900;
+    padding:8px 12px; border-radius:12px;
+    box-shadow:0 8px 18px rgba(16,185,129,.25); display:none;
+  }
+  .bar-wrap{ background:#fff; border:1px solid #fee; border-radius:999px; overflow:hidden; }
+  .bar{ height:12px; width:0%; background:linear-gradient(90deg, #fb923c, #fde68a); transition:width .4s; }
+
+  /* 夥伴（教練、小狗、小貓） */
+  .buddies{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .buddy{
+    display:flex; align-items:center; gap:8px; background:#fff7ed;
+    padding:8px 12px; border-radius:999px; border:1px solid #ffd39a;
+  }
+  .bubble{
+    background:#fff; border:1px solid #ffd39a; padding:8px 10px; border-radius:12px; color:#6b7280;
+  }
+
+  /* 填充題的大字輸入 */
+  .fill{
+    display:inline-block;
+    min-width:130px;
+    padding:8px 10px;
+    font-size:22px; font-weight:900; text-align:center;
+    border-radius:12px; border:2px dashed #f59e0b; background:#fffaf3; color:#7c2d12;
+  }
+
+  /* 分隔線 */
+  .sep{ height:1px; background: #ffe8c7; margin:8px 0; }
+
+  /* Modal */
+  .modal{
+    position:fixed; inset:0; display:none; place-items:center;
+    background:rgba(0,0,0,.45); z-index:9999;
+  }
+  .modal .panel{ width:min(560px,92vw); }
+
+  /* 完成頁作品框 */
+  .workbox{ min-height:120px; background:#fffdf7; border:1px dashed #f59e0b; border-radius:14px; padding:10px; }
+
+  /* 小裝飾 SVG */
+  .svg{ width:46px; height:46px; }
+</style>
+
+<!-- Bootstrap Icons（標題與按鈕小圖示） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- 頁首：主題與夥伴 -->
+    <section class="hero">
+      <svg class="confetti" viewBox="0 0 120 60" aria-hidden="true">
+        <circle cx="20" cy="20" r="6" fill="#fb923c"/><circle cx="60" cy="10" r="5" fill="#fde68a"/>
+        <circle cx="100" cy="20" r="7" fill="#38bdf8"/><circle cx="80" cy="40" r="5" fill="#a5b4fc"/>
+      </svg>
+      <h1>🏃‍♀️ 暢快運動語文闖關 🏃‍♂️</h1>
+      <p class="sub">和運動夥伴一起挑戰語文任務：學會重點語詞、完成詩句填充、回顧作者講座！</p>
+      <div class="buddies">
+        <!-- 運動教練 -->
+        <div class="buddy">
+          <svg class="svg" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="20" r="12" fill="#fb923c"/><rect x="18" y="34" width="28" height="18" rx="9" fill="#fde68a"/>
+          </svg>
+          <div class="bubble">我是教練 🧑‍🏫：準備好就從填基本資料開始！</div>
+        </div>
+        <!-- 小狗 -->
+        <div class="buddy">
+          <svg class="svg" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="24" cy="28" r="10" fill="#f59e0b"/><circle cx="40" cy="28" r="10" fill="#f59e0b"/><rect x="22" y="36" width="20" height="14" rx="7" fill="#fbbf24"/>
+          </svg>
+          <div class="bubble">汪汪 🐶：答對有「讚」聲音喔！</div>
+        </div>
+        <!-- 小貓 -->
+        <div class="buddy">
+          <svg class="svg" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="26" r="12" fill="#fca5a5"/><polygon points="22,18 27,10 32,18" fill="#fda4af"/><polygon points="42,18 37,10 32,18" fill="#fda4af"/>
+          </svg>
+          <div class="bubble">喵喵 🐱：集滿獎章超帥！</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 狀態列 -->
+    <section class="card" id="status">
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span class="badge"><i class="bi bi-stars"></i> 目前積分：<b id="score">0</b></span>
+          <span class="badge level" id="levelBadge">Lv.1 小小滑手</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-info" id="btnMedals"><i class="bi bi-trophy"></i> 我的獎章</button>
+          <button class="btn btn-secondary" id="btnGacha"><i class="bi bi-gift"></i> 抽獎轉轉樂</button>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="bar-wrap"><div id="progressBar" class="bar"></div></div>
+    </section>
+
+    <!-- 基本資料 -->
+    <section class="card" id="profile">
+      <div class="card-header"><i class="bi bi-person-vcard"></i> 先填基本資料才可開始</div>
+      <div class="grid grid-3">
+        <div>
+          <label class="helper">班級</label>
+          <input id="cls" class="input" placeholder="例如：四年三班">
+        </div>
+        <div>
+          <label class="helper">座號</label>
+          <input id="no" type="number" class="input" placeholder="例如：12">
+        </div>
+        <div>
+          <label class="helper">姓名</label>
+          <input id="name" class="input" placeholder="例如：小明">
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-success" id="btnStart"><i class="bi bi-play-circle-fill"></i> 開始任務一</button>
+      </div>
+      <p class="helper" id="profileHint"></p>
+    </section>
+
+    <!-- 任務一：語詞快快選 -->
+    <section class="card" id="mission1" style="display:none;">
+      <div class="card-header"><i class="bi bi-check2-circle"></i> 任務一：語詞快快選（每題 10 分）</div>
+      <p class="helper">選出最貼近語詞的敘述或情境：滑行／加速／遨遊／飛鷹／緩緩</p>
+      <div id="m1QBox" class="card" style="position:relative;">
+        <div id="m1Ribbon" class="ribbon">+10</div>
+        <div style="font-weight:800;">題目：</div>
+        <div id="m1Q" style="font-size:20px; margin:6px 0 10px;"></div>
+        <div class="grid grid-2" id="m1Options"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-muted" id="btnM1Next"><i class="bi bi-skip-end-fill"></i> 下一題</button>
+        <button class="btn" id="btnM1Finish"><i class="bi bi-flag"></i> 結束任務一</button>
+      </div>
+    </section>
+
+    <!-- 任務二：仿作填充題 -->
+    <section class="card" id="mission2" style="display:none;">
+      <div class="card-header"><i class="bi bi-pencil-square"></i> 任務二：把詩句填完（完成 30 分）</div>
+      <p class="helper">請把重點語詞填入空格，完成小段新詩。可用：<b>滑行、加速、遨遊、飛鷹、緩緩</b></p>
+      <div class="card" style="background:#fffdf7;">
+        <ol style="padding-left:20px; line-height:2;">
+          <li>我穿上直排輪，準備 <input id="m2a" class="fill" placeholder="＿"> 。</li>
+          <li>沿著步道，我不斷 <input id="m2b" class="fill" placeholder="＿"> ，風從耳邊呼呼掠過。</li>
+          <li>我彷彿 <input id="m2c" class="fill" placeholder="＿"> 在雲端，像 <input id="m2d" class="fill" placeholder="＿"> 一樣自在。</li>
+          <li>當黃昏降臨，我 <input id="m2e" class="fill" placeholder="＿"> 停下，心裡亮晶晶。</li>
+        </ol>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-success" id="btnM2Check"><i class="bi bi-magic"></i> 一鍵檢查</button>
+        <button class="btn" id="btnM2Done"><i class="bi bi-clipboard-check"></i> 完成任務二</button>
+      </div>
+      <p class="helper" id="m2Hint"></p>
+    </section>
+
+    <!-- 任務三：作者講座小測 -->
+    <section class="card" id="mission3" style="display:none;">
+      <div class="card-header"><i class="bi bi-mic"></i> 任務三：作者講座小測（每題 10 分）</div>
+      <p class="helper">回想你聽過的講座，依理解選「對 / 錯」。</p>
+      <div id="m3List" class="grid" style="gap:10px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+        <button class="btn btn-success" id="btnM3Submit"><i class="bi bi-send-check"></i> 送出作答</button>
+      </div>
+      <p class="helper" id="m3Hint"></p>
+    </section>
+
+    <!-- 完成頁 -->
+    <section class="card" id="finishZone" style="display:none;">
+      <div class="card-header"><i class="bi bi-flag"></i> 闖關完成！</div>
+      <div class="grid grid-2">
+        <div>
+          <div class="badge"><i class="bi bi-stars"></i> 最終成績</div>
+          <p style="margin:.5em 0; font-weight:900; color:#f59e0b;">
+            班級：<span id="finalClass"></span>　
+            座號：<span id="finalNo"></span>　
+            姓名：<span id="finalName"></span>
+          </p>
+          <h2 style="margin:.2em 0;">積分：<span id="finalScore">0</span></h2>
+          <div>等級：<span class="badge level" id="finalLevel">Lv.1 小小滑手</span></div>
+          <p class="helper">恭喜完成所有任務！可以去抽獎囉～</p>
+          <button class="btn btn-secondary" id="btnFinishGacha"><i class="bi bi-gift-fill"></i> 立即抽獎</button>
+        </div>
+        <div>
+          <div class="badge"><i class="bi bi-clipboard2-check"></i> 我的作品</div>
+          <div class="workbox">
+            <div class="helper">任務二（填充詩）：</div>
+            <div id="workM2" style="font-weight:700; color:#374151; line-height:1.8;"></div>
+            <div class="sep"></div>
+            <div class="helper">任務三（講座小測）：</div>
+            <div id="workM3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div><!-- /container -->
+
+  <!-- 獎章牆 Modal -->
+  <div class="modal" id="modalMedals" role="dialog" aria-modal="true">
+    <div class="panel card">
+      <div class="card-header"><i class="bi bi-trophy-fill"></i> 我的獎章牆</div>
+      <p class="helper">完成任務或抽到好禮，就能獲得獎章！</p>
+      <div id="medalWall" style="display:flex; gap:12px; flex-wrap:wrap;"></div>
+      <div style="text-align:right; margin-top:12px;"><button class="btn btn-muted" id="btnCloseMedals">關閉</button></div>
+    </div>
+  </div>
+
+  <!-- 抽獎 Modal -->
+  <div class="modal" id="modalGacha" role="dialog" aria-modal="true">
+    <div class="panel card">
+      <div class="card-header"><i class="bi bi-gift-fill"></i> 抽獎轉轉樂</div>
+      <p class="helper">中獎機率約 <b>15%</b>，祝你好手氣！</p>
+      <div id="gachaResult" style="min-height:80px; display:grid; place-items:center; font-size:20px;"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-secondary" id="btnSpin"><i class="bi bi-arrow-repeat"></i> 轉一下！</button>
+        <button class="btn btn-muted" id="btnCloseGacha"><i class="bi bi-x-circle"></i> 關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 互動腳本（含 Web Audio 音效） ====== -->
+  <script>
+    /* -----------------------
+       Web Audio 音效（動態產生）
+       ----------------------- */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function tone({freq=440, dur=0.18, type='sine', vol=0.22, attack=0.01, release=0.08}={}){
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + attack + dur + release);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + attack + dur + release + 0.02);
+    }
+    function sfxSuccess(){ [660,880,990].forEach((f,i)=> setTimeout(()=>tone({freq:f, dur:.12, type:'triangle'}), i*120)); }
+    function sfxFail(){ [300,220].forEach((f,i)=> setTimeout(()=>tone({freq:f, dur:.18, type:'sawtooth'}), i*160)); }
+    function sfxLevelUp(){ [740,880,1046,1318].forEach((f,i)=> setTimeout(()=>tone({freq:f, dur:.1, type:'square'}), i*90)); }
+    function sfxWin(){ [523,659,783,1046].forEach((f,i)=> setTimeout(()=>tone({freq:f, dur:.12, type:'sine'}), i*110)); }
+    function sfxMiss(){ [196,174,164].forEach((f,i)=> setTimeout(()=>tone({freq:f, dur:.12, type:'triangle'}), i*110)); }
+
+    /* -----------------------
+       積分、等級、進度條、獎章
+       ----------------------- */
+    let score = 0;
+    const scoreEl = document.getElementById('score');
+    const levelBadge = document.getElementById('levelBadge');
+    const progressBar = document.getElementById('progressBar');
+    let medals = [];
+
+    function updateScore(delta){
+      score = Math.max(0, score + delta);
+      scoreEl.textContent = score;
+      const level = score>=80 ? 4 : score>=50 ? 3 : score>=20 ? 2 : 1;
+      const label = ["Lv.1 小小滑手","Lv.2 加速選手","Lv.3 風之飛鷹","Lv.4 遨遊王者"][level-1];
+      levelBadge.textContent = label;
+      progressBar.style.width = Math.min(100, score) + "%";
+      if(delta>0 && (score===20 || score===50 || score===80)){ sfxLevelUp(); awardMedal(label); }
+    }
+
+    function awardMedal(text){
+      medals.push(text);
+      renderMedals();
+    }
+    function renderMedals(){
+      const wall = document.getElementById('medalWall');
+      wall.innerHTML = medals.map(m => `
+        <div style="display:grid;place-items:center;width:86px;aspect-ratio:1;border-radius:50%;
+          background:conic-gradient(from 120deg,#fb923c,#fde68a,#fb923c);
+          box-shadow:inset 0 0 0 6px #fff7e6, 0 8px 16px rgba(0,0,0,.15); color:#7C2D12; font-weight:900;">
+          <span style="font-size:12px; text-align:center; line-height:1.1;">🏅<br>${m}</span>
+        </div>
+      `).join("");
+    }
+
+    /* -----------------------
+       基本資料 → 開始任務一
+       ----------------------- */
+    const $ = (id)=>document.getElementById(id);
+    const cls = $("cls"), no = $("no"), nameEl = $("name");
+    $("btnStart").onclick = ()=>{
+      if(!cls.value.trim() || !no.value.trim() || !nameEl.value.trim()){
+        $("profileHint").textContent = "請完整填寫「班級、座號、姓名」喔！";
+        sfxFail(); return;
+      }
+      $("profile").style.display = "none";
+      $("mission1").style.display = "";
+      showM1Question();
+      sfxSuccess();
+    };
+
+    /* -----------------------
+       任務一：語詞快快選
+       ----------------------- */
+    const m1Data = [
+      { q:"哪個情境最像「滑行」？", opts:["穿著直排輪貼地前進","停在原地不動"], a:0 },
+      { q:"「加速」比較接近哪句？", opts:["越滑越快","慢慢停下"], a:0 },
+      { q:"「遨遊」給人的感覺是？", opts:["自在地四處遊走","被困住"], a:0 },
+      { q:"「飛鷹」的意象較接近？", opts:["在天空俯衝掠過","像烏龜慢爬"], a:0 },
+      { q:"哪個詞能形容動作「緩緩」？", opts:["慢慢地","猛然衝刺"], a:0 },
+    ];
+    let m1Index=0, m1Answered=false;
+    function showM1Question(){
+      const item = m1Data[m1Index];
+      $("m1Q").textContent = item.q;
+      const box = $("m1Options"); box.innerHTML="";
+      m1Answered = false;
+      item.opts.forEach((text,idx)=>{
+        const btn = document.createElement("button");
+        btn.className = "btn " + (idx%2 ? "btn-secondary":"btn-info");
+        btn.innerHTML = `<i class="bi bi-chat-dots"></i> ${text}`;
+        btn.onclick = ()=>{
+          if(m1Answered) return;
+          m1Answered = true;
+          if(idx===item.a){ sfxSuccess(); updateScore(10); flashRibbon("+10"); btn.style.filter="brightness(1.08)"; }
+          else{ sfxFail(); btn.classList.remove("btn-secondary","btn-info"); btn.classList.add("btn-muted"); }
+        };
+        box.appendChild(btn);
+      });
+    }
+    function flashRibbon(text){
+      const r = $("m1Ribbon"); r.textContent=text; r.style.display='block';
+      setTimeout(()=> r.style.display='none', 750);
+    }
+    $("btnM1Next").onclick = ()=>{
+      m1Index = (m1Index+1) % m1Data.length; showM1Question();
+    };
+    $("btnM1Finish").onclick = ()=>{
+      sfxSuccess();
+      $("mission2").style.display = "";
+      window.scrollTo({top: $("mission2").offsetTop - 8, behavior:"smooth"});
+    };
+
+    /* -----------------------
+       任務二：仿作填充題
+       ----------------------- */
+    const ans2 = { m2a:"滑行", m2b:"加速", m2c:"遨遊", m2d:"飛鷹", m2e:"緩緩" };
+    $("btnM2Check").onclick = ()=>{
+      let ok=0, total=5;
+      for(const k in ans2){
+        const el = $(k);
+        if(!el) continue;
+        if(el.value.trim()===ans2[k]){ ok++; el.style.borderColor= "#10b981"; el.style.background="#ecfeff"; }
+        else{ el.style.borderColor= "#ef4444"; el.style.background="#fff1f2"; }
+      }
+      if(ok===total){ $("m2Hint").innerHTML="🎉 全部正確！準備送出吧！"; sfxSuccess();}
+      else{ $("m2Hint").innerHTML=`已答對 <b>${ok}</b> / ${total}，再調整看看～`; sfxFail(); }
+    };
+    $("btnM2Done").onclick = ()=>{
+      // 檢查必須全對才通過
+      for(const k in ans2){ if($(k).value.trim()!==ans2[k]){ $("m2Hint").textContent="還有空格不正確喔！先按「一鍵檢查」看看提示～"; sfxFail(); return; } }
+      updateScore(30); sfxSuccess(); awardMedal("填充小達人");
+      $("mission3").style.display=""; window.scrollTo({top:$("mission3").offsetTop-8, behavior:"smooth"});
+
+      // 將詩句整理出來，提供完成頁展示
+      const poem = `我穿上直排輪，準備${$("m2a").value}。\n沿著步道，我不斷${$("m2b").value}，風從耳邊呼呼掠過。\n我彷彿${$("m2c").value}在雲端，像${$("m2d").value}一樣自在。\n當黃昏降臨，我${$("m2e").value}停下，心裡亮晶晶。`;
+      $("workM2").textContent = poem;
+    };
+
+    /* -----------------------
+       任務三：作者講座小測（是非題）
+       ----------------------- */
+    const m3Data = [
+      { q:"作者在詩中用到『飛鷹』的意象，傳達速度感與自由感。", a:true },
+      { q:"『緩緩』表示動作很快。", a:false },
+      { q:"『遨遊』給人的感覺比較自在、開闊。", a:true },
+    ];
+    // 動態產生題目
+    const list = $("m3List");
+    m3Data.forEach((item,idx)=>{
+      const row = document.createElement("div");
+      row.className="card";
+      row.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px; flex-wrap:wrap;">
+          <div style="min-width:200px;"><b>第 ${idx+1} 題</b>｜${item.q}</div>
+          <div style="display:flex; gap:8px;">
+            <label class="buddy"><input type="radio" name="m3_${idx}" value="true"> 對</label>
+            <label class="buddy"><input type="radio" name="m3_${idx}" value="false"> 錯</label>
+          </div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+    $("btnM3Submit").onclick = ()=>{
+      let ok=0;
+      m3Data.forEach((item,idx)=>{
+        const picked = document.querySelector(`input[name="m3_${idx}"]:checked`);
+        if(picked && String(item.a)===picked.value) ok++;
+      });
+      if(ok<m3Data.length){ $("m3Hint").innerHTML = `目前正確 <b>${ok}/${m3Data.length}</b>，再檢查看看～`; sfxFail(); return; }
+      // 全對
+      updateScore(30); sfxSuccess(); awardMedal("講座小博士");
+      // 填入完成頁 + 學生資料
+      $("finalScore").textContent = score;
+      $("finalLevel").textContent = levelBadge.textContent;
+      $("finalClass").textContent = cls.value.trim();
+      $("finalNo").textContent = no.value.trim();
+      $("finalName").textContent = nameEl.value.trim();
+      $("workM3").textContent = "✔ 你完成了講座知識小測（全對！）";
+      $("finishZone").style.display="";
+      window.scrollTo({top:$("finishZone").offsetTop-8, behavior:"smooth"});
+    };
+
+    /* -----------------------
+       抽獎（15% 中獎）
+       ----------------------- */
+    function spin(){
+      const hit = Math.random() < 0.15;
+      if(hit){
+        sfxWin();
+        $("gachaResult").innerHTML = `🎉 恭喜中獎！獲得 <b>「風之飛鷹」限量貼紙</b> 一張！`;
+        awardMedal("幸運之星");
+      }else{
+        sfxMiss();
+        $("gachaResult").textContent = "加油！差一點點就中囉～";
+      }
+    }
+    const modalG = $("modalGacha"), modalM = $("modalMedals");
+    $("btnGacha").onclick = ()=>{ $("gachaResult").textContent=""; modalG.style.display="grid"; };
+    $("btnFinishGacha").onclick = ()=>{ $("gachaResult").textContent=""; modalG.style.display="grid"; };
+    $("btnSpin").onclick = spin;
+    $("btnCloseGacha").onclick = ()=> modalG.style.display="none";
+    $("btnMedals").onclick = ()=> modalM.style.display="grid";
+    $("btnCloseMedals").onclick = ()=> modalM.style.display="none";
+
+    // 初始化獎章牆
+    renderMedals();
+  </script>
+</body>
+</html>
